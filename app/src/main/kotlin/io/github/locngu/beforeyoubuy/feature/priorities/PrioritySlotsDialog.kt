@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -53,8 +54,10 @@ fun PrioritySlotsChoice(slots: Int, active: List<Item>, onSelect: (Int) -> Unit,
         Column(Modifier.selectableGroup()) {
             (MIN_PRIORITY_SLOTS..MAX_PRIORITY_SLOTS).forEach { option ->
                 Row(
+                    // The whole row is the target: at least 48dp tall, as the radio button has no click of its own.
                     modifier = Modifier
                         .fillMaxWidth()
+                        .heightIn(min = 48.dp)
                         .selectable(selected = option == slots, role = Role.RadioButton, onClick = { onSelect(option) })
                         .padding(vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically

@@ -12,6 +12,7 @@ All notable user-visible changes. Format: [Keep a Changelog](https://keepachange
 ### Changed
 
 - Screen readers: the savings bars no longer announce a bare percentage. They are read together with the amounts ("650 € of 1,600 € set aside · 950 € to go"), on Home and on each wishlist row as part of the row. The progress bar in the reflection questions is no longer read out as a percentage either; "Question 2 of 8" above it says the same.
+- Large fonts: a status next to its stage label ("Waiting period over", "Look again on …") moves under the label instead of breaking inside words, and long words in side-by-side buttons, head-to-head cards and wishlist rows are hyphenated. The choices in "Priority slots" are easier to tap.
 
 ## [0.6.0] - 2026-11-01
 
