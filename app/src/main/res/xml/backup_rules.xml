@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Backup rules for Android 11 and lower (ADR-0055); see data_extraction_rules.xml, which has the reasoning. -->
+<!--
+  Backup rules for Android 11 and lower (ADR-0055); see data_extraction_rules.xml, which has the reasoning. The photos
+  go only into device transfers (requireFlags, Android 9+; Android 8 ignores the flag and includes them).
+-->
 <full-backup-content>
     <include domain="database" path="before-you-buy.db" />
     <include domain="database" path="before-you-buy.db-wal" />
-    <include domain="file" path="images/" />
+    <include domain="file" path="images/" requireFlags="deviceToDeviceTransfer" />
     <include domain="file" path="datastore/" />
 </full-backup-content>

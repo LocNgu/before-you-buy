@@ -1,7 +1,9 @@
 package io.github.locngu.beforeyoubuy.core.data.di
 
 import android.content.Context
+import android.content.pm.PackageManager
 import android.content.res.Resources
+import android.os.Build
 import androidx.datastore.preferences.preferencesDataStoreFile
 import dagger.Module
 import dagger.Provides
@@ -68,10 +70,21 @@ internal object DataModule {
 
     @Provides
     @Singleton
-    fun providePreferencesRepository(@ApplicationContext context: Context): PreferencesRepository =
-        DataStorePreferencesRepository(
-            DataStorePreferencesRepository.createDataStore { context.preferencesDataStoreFile(PREFERENCES_FILE) }
+    fun providePreferencesRepository(@ApplicationContext context: Context): PreferencesRepository {
+        // Stays the same across updates and is new on every install, a phone a backup is restored to included.
+        val installId = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            context.packageManager.getPackageInfo(context.packageName, PackageManager.PackageInfoFlags.of(0))
+        } else {
+            @Suppress("DEPRECATION") // The flags overload exists from Android 13.
+            context.packageManager.getPackageInfo(context.packageName, 0)
+        }.firstInstallTime
+        return DataStorePreferencesRepository(
+            DataStorePreferencesRepository.createDataStore(
+                migrations = listOf(DataStorePreferencesRepository.permissionAskedPerInstall(installId))
+            ) { context.preferencesDataStoreFile(PREFERENCES_FILE) },
+            installId
         )
+    }
 
     /** Backups are staged in the cache directory, which neither Auto Backup nor an export includes. */
     @Provides

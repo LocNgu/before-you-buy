@@ -56,7 +56,7 @@ import io.github.locngu.beforeyoubuy.notifications.Notifier
 import io.github.locngu.beforeyoubuy.ui.components.SectionHeader
 import io.github.locngu.beforeyoubuy.ui.format.currentLocale
 import io.github.locngu.beforeyoubuy.ui.format.formatDate
-import java.time.ZoneId
+import java.time.LocalDate
 import kotlinx.coroutines.launch
 
 /**
@@ -217,7 +217,7 @@ fun SettingsContent(
             item(key = "about") { AboutSection(version, actions) }
         }
         if (backup is BackupUiState.Preview) {
-            ImportDialogs(backup.preview, actions.onConfirmImport, actions.onCancelImport)
+            ImportDialogs(backup.preview, backup.exportedOn, actions.onConfirmImport, actions.onCancelImport)
         }
         if (changingSlots) {
             PrioritySlotsDialog(
@@ -318,7 +318,7 @@ private fun BackupSection(state: BackupUiState, actions: SettingsActions) {
  * be undone. Both ways out are equally easy (ADR-0012's spirit: no pressure).
  */
 @Composable
-private fun ImportDialogs(preview: BackupPreview, onConfirm: () -> Unit, onCancel: () -> Unit) {
+private fun ImportDialogs(preview: BackupPreview, exportedOn: LocalDate, onConfirm: () -> Unit, onCancel: () -> Unit) {
     var confirming by rememberSaveable { mutableStateOf(false) }
     if (!confirming) {
         val counts = stringResource(
@@ -327,7 +327,7 @@ private fun ImportDialogs(preview: BackupPreview, onConfirm: () -> Unit, onCance
             pluralStringResource(R.plurals.backup_count_decisions, preview.decisions, preview.decisions),
             pluralStringResource(R.plurals.backup_count_photos, preview.photos, preview.photos)
         )
-        val date = formatDate(preview.exportedAt.atZone(ZoneId.systemDefault()).toLocalDate(), currentLocale())
+        val date = formatDate(exportedOn, currentLocale())
         AlertDialog(
             onDismissRequest = onCancel,
             title = { Text(stringResource(R.string.backup_import_title)) },

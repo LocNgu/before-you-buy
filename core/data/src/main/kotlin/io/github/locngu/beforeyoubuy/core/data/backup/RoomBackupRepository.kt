@@ -14,6 +14,7 @@ import io.github.locngu.beforeyoubuy.core.domain.settings.NotificationPrefs
 import io.github.locngu.beforeyoubuy.core.domain.settings.PreferencesRepository
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.FilterOutputStream
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
@@ -50,21 +51,20 @@ internal class RoomBackupRepository(
     override suspend fun export(out: OutputStream, appVersion: String) {
         val (dto, photos) = withContext(io) { snapshot(appVersion) }
         withContext(io) {
-            val zip = ZipOutputStream(out)
-            zip.putNextEntry(ZipEntry(JSON_ENTRY))
-            zip.write(JSON.encodeToString(BackupDto.serializer(), dto).toByteArray(Charsets.UTF_8))
-            zip.closeEntry()
-            for (ref in photos) {
-                val file = File(imagesDirectory, ref)
-                // A photo that vanished meanwhile is skipped: its item then shows no photo, as it does anyway.
-                if (!file.isFile) continue
-                zip.putNextEntry(ZipEntry("$IMAGES_PREFIX$ref"))
-                file.inputStream().use { it.copyTo(zip) }
+            // Closing the zip ends its Deflater and writes the zip's directory; [out] belongs to the caller and stays open.
+            ZipOutputStream(NonClosingOutputStream(out)).use { zip ->
+                zip.putNextEntry(ZipEntry(JSON_ENTRY))
+                zip.write(JSON.encodeToString(BackupDto.serializer(), dto).toByteArray(Charsets.UTF_8))
                 zip.closeEntry()
+                for (ref in photos) {
+                    val file = File(imagesDirectory, ref)
+                    // A photo that vanished meanwhile is skipped: its item then shows no photo, as it does anyway.
+                    if (!file.isFile) continue
+                    zip.putNextEntry(ZipEntry("$IMAGES_PREFIX$ref"))
+                    file.inputStream().use { it.copyTo(zip) }
+                    zip.closeEntry()
+                }
             }
-            // Writes the zip's directory without closing [out], which belongs to the caller.
-            zip.finish()
-            out.flush()
         }
     }
 
@@ -99,6 +99,7 @@ internal class RoomBackupRepository(
     }
 
     override suspend fun inspect(input: InputStream): BackupInspection = withContext(io) {
+        deleteLeftovers()
         val directory = File(stagingRoot, UUID.randomUUID().toString())
         try {
             val read = read(input, directory)
@@ -112,6 +113,19 @@ internal class RoomBackupRepository(
             directory.deleteRecursively()
             BackupInspection.Rejected(BackupProblem.DAMAGED)
         }
+    }
+
+    /**
+     * Staged files of earlier processes (the app was closed while a preview was open) are deleted by the first
+     * inspection of each process. Not later: a restore of this process may still be reading its own staged files.
+     */
+    @Volatile
+    private var leftoversDeleted = false
+
+    private fun deleteLeftovers() {
+        if (leftoversDeleted) return
+        stagingRoot.listFiles()?.forEach { it.deleteRecursively() }
+        leftoversDeleted = true
     }
 
     private fun read(input: InputStream, directory: File): BackupInspection {
@@ -286,6 +300,13 @@ internal class RoomBackupRepository(
         // version rises only when that isn't safe).
         val JSON = Json { ignoreUnknownKeys = true }
     }
+}
+
+/** Passes writes through to [out] and only flushes it on close, so a stream wrapped around it can be closed. */
+private class NonClosingOutputStream(out: OutputStream) : FilterOutputStream(out) {
+    override fun write(b: ByteArray, off: Int, len: Int) = out.write(b, off, len)
+
+    override fun close() = flush()
 }
 
 /** At most [limit] bytes of this entry, or null if it is longer: a zip bomb is not a backup. */

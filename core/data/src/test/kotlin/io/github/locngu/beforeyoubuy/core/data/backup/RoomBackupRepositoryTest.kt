@@ -280,6 +280,35 @@ internal class RoomBackupRepositoryTest : DatabaseTest() {
     }
 
     @Test
+    fun `export leaves the caller's stream open`() {
+        populate()
+        var closed = false
+        val out = object : ByteArrayOutputStream() {
+            override fun close() {
+                closed = true
+            }
+        }
+
+        runBlocking { repository.export(out, "1.2.3") }
+
+        assertFalse(closed)
+        assertIs<BackupInspection.Valid>(inspect(out.toByteArray()))
+    }
+
+    @Test
+    fun `the first inspection deletes what earlier processes left staged`() {
+        populate()
+        val leftover = File(staging, "from-a-closed-app").apply { mkdirs() }
+        File(leftover, "backup.json").writeText("{}")
+
+        val staged = valid()
+
+        assertFalse(leftover.exists())
+        assertEquals(1, staging.listFiles()!!.size)
+        staged.backup.discard()
+    }
+
+    @Test
     fun `discard removes the temporary copy`() {
         val staged = valid().backup
         assertTrue(staging.listFiles()!!.isNotEmpty())

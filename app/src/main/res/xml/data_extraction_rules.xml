@@ -1,15 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Android 12+ backup rules (ADR-0055): the Room database (with its write-ahead log), the photos and the DataStore
-  preferences are backed up to the user's Google account and moved by device transfer; nothing else is. Naming an
-  include excludes everything not named, so caches, the staging area of an import and WorkManager's own database stay
-  out. System backup works without the app having INTERNET (ADR-0003). Keep in sync with backup_rules.xml.
+  Android 12+ backup rules (ADR-0055): the Room database (with its write-ahead log) and the DataStore preferences are
+  backed up to the user's Google account; device transfer also moves the photos. The photos stay out of the cloud
+  backup because Android skips an app's whole cloud backup, database included, once it passes the 25 MB quota.
+  Naming an include excludes everything not named, so caches, the staging area of an import and WorkManager's own
+  database stay out. System backup works without the app having INTERNET (ADR-0003). Keep in sync with
+  backup_rules.xml.
 -->
 <data-extraction-rules>
     <cloud-backup>
         <include domain="database" path="before-you-buy.db" />
         <include domain="database" path="before-you-buy.db-wal" />
-        <include domain="file" path="images/" />
         <include domain="file" path="datastore/" />
     </cloud-backup>
     <device-transfer>
