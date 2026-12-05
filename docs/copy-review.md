@@ -22,10 +22,10 @@ English UI text says "waiting period", never "cooling off" (code and docs may st
 ## Result
 
 - Scan for shaming, urgency (only, hurry, last chance), celebration (saved, streak, well done), "afford", "available", deals and prices: **no violations** in any key. "Watch" flags below are borderline wordings that were checked and kept.
-- Changed: `stage_cooling_off`, `countdown_over`, `decision_cooling_done` (EN, term table); `stage_saving` (EN "Saving" → "Setting aside", DE "Sparen" → "Zurücklegen").
+- Changed: `stage_cooling_off`, `countdown_over`, `decision_cooling_done` (EN, term table); `stage_saving` (EN "Saving" → "Setting aside", DE "Sparen" → "Wird zurückgelegt", a status that differs from the "Zurücklegen" button); `fun_money_wants_need_funding` (DE, was a word-for-word copy of the English); `fun_money_wants_need_funding_explained` (EN and DE "Off: …" → a full sentence).
 - Left to #88: `home_money_unallocated` and the three keys that reuse "not yet set aside".
 - Plurals: every plural has `one` and `other` in both languages. German `notification_nudge_digest_title` and `home_considering_count` are identical in both forms by design.
-- Long words: the German wishlist, home and decision screens are screenshot-tested at font scale 1.3 (`*ScreenshotDeLargeFontTest`); text wraps, nothing clips.
+- Long words: every screen with screenshot tests is also tested in German at font scale 1.3 (`*ScreenshotDeLargeFontTest`), in a window tall enough to show the whole screen. Nothing clips. One open point: on the fun money screen the „Herausnehmen“ button breaks inside the word („Herausnehme-n“, `FunMoneyScreenshotDeLargeFontTest.setUp`).
 
 ## Every string
 
@@ -71,7 +71,7 @@ English UI text says "waiting period", never "cooling off" (code and docs may st
 | `wishlist_ready_to_decide` | Ready to decide | Bereit zur Entscheidung |  |
 | `stage_cooling_off` | Waiting period | Wartezeit | Fixed: EN now "Waiting period" (was "Cooling off") |
 | `stage_needs_reflection` | Needs reflection | Zum Überdenken |  |
-| `stage_saving` | Setting aside | Zurücklegen | Fixed: EN now "Setting aside" (was "Saving"), DE "Zurücklegen" (was "Sparen") |
+| `stage_saving` | Setting aside | Wird zurückgelegt | Fixed: EN now "Setting aside" (was "Saving"), DE "Wird zurückgelegt" (was "Sparen"; not "Zurücklegen", which is the button next to it) |
 | `stage_not_priority` | Not one of your priorities | Keine deiner Prioritäten |  |
 | `stage_ready` | Ready | Bereit |  |
 | `wishlist_needs` | Needs | Notwendiges |  |
@@ -268,8 +268,8 @@ English UI text says "waiting period", never "cooling off" (code and docs may st
 | `notification_permission_text` | Get one calm notification when a waiting period ends, at most once a day. | Erhalte eine ruhige Benachrichtigung, wenn eine Wartezeit endet – höchstens einmal am Tag. | Watch: notification, at most once a day; no urgency words |
 | `notification_permission_allow` | Allow notifications | Benachrichtigungen erlauben |  |
 | `notification_permission_not_now` | Not now | Jetzt nicht |  |
-| `fun_money_wants_need_funding` | Wants need their price set aside | Wünsche brauchen ihren Preis zurückgelegt |  |
-| `fun_money_wants_need_funding_explained` | A want is ready to decide on once its price is set aside. Off: the waiting period and your reasons are enough. | Ein Wunsch ist bereit zur Entscheidung, sobald der Preis zurückgelegt ist. Wenn du das ausschaltest, reichen die Wartezeit und deine Gründe. |  |
+| `fun_money_wants_need_funding` | Wants need their price set aside | Preis zurücklegen, bevor du entscheidest | Fixed: DE was „Wünsche brauchen ihren Preis zurückgelegt“ (copied the English word for word) |
+| `fun_money_wants_need_funding_explained` | A want is ready to decide on once its price is set aside. If you turn this off, the waiting period and your reasons are enough. | Ein Wunsch ist bereit zur Entscheidung, sobald der Preis zurückgelegt ist. Wenn du das ausschaltest, reichen die Wartezeit und deine Gründe. | Fixed: EN and DE said „Off: …“ / „Aus: …“, now a full sentence |
 | `savings_title` | Set aside | Zurückgelegt |  |
 | `savings_progress` | %1$s of %2$s set aside · %3$s to go | %1$s von %2$s zurückgelegt · noch %3$s |  |
 | `savings_progress_complete` | %1$s of %2$s set aside | %1$s von %2$s zurückgelegt |  |
