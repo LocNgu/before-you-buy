@@ -183,3 +183,7 @@ class WishlistScreenshotEnTest : WishlistScreenshotTest(german = false)
 
 @Config(qualifiers = "de-w411dp-h891dp-notnight-xxhdpi")
 class WishlistScreenshotDeTest : WishlistScreenshotTest(german = true)
+
+/** Largest system font scale, longest language (#30). */
+@Config(qualifiers = "de-w411dp-h891dp-notnight-xxhdpi", fontScale = 2.0f)
+class WishlistScreenshotDeLargeFontTest : WishlistScreenshotTest(german = true)

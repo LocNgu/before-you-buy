@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -42,8 +43,9 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -284,17 +286,27 @@ private fun WishlistRow(
                     color = MaterialTheme.colorScheme.onSurface
                 )
             }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // Flows, so with large fonts the status goes under the chip instead of breaking inside words.
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+                itemVerticalAlignment = Alignment.CenterVertically
+            ) {
                 // A parked want has no stage: it's under "Wishlist", and nothing runs for it (ADR-0049).
                 if (entry.stage != Stage.PARKED) StageChip(entry.stage, waiting = entry.recheckOn != null)
                 StageStatus(entry.stage, entry.daysLeft, entry.recheckOn, entry.savings?.shownToGo, entry.waitProgress)
             }
-            // How far the savings are, once something is set aside; detail has the amounts (brief §4.6).
+            // How far the savings are, once something is set aside; detail has the amounts (brief §4.6). TalkBack
+            // reads the amounts as part of the row instead of a percentage: the bar's own semantics (a separate stop)
+            // are replaced by the text.
             entry.savings?.takeIf { it.allocated.minorUnits > 0 }?.let { savings ->
                 val description = savingsText(savings)
                 LinearProgressIndicator(
                     progress = { savings.fraction },
-                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp).semantics { stateDescription = description }
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 4.dp)
+                        .clearAndSetSemantics { text = AnnotatedString(description) }
                 )
             }
         }

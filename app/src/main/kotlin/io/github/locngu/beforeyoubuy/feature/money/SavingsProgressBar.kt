@@ -10,7 +10,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import io.github.locngu.beforeyoubuy.R
@@ -29,12 +28,9 @@ fun SavingsProgressBar(
     modifier: Modifier = Modifier,
     style: TextStyle = MaterialTheme.typography.bodyMedium
 ) {
-    // One TalkBack stop that reads the amounts once; the bar only repeats them visually.
-    Column(
-        modifier = modifier.semantics(mergeDescendants = true) {
-        },
-        verticalArrangement = Arrangement.spacedBy(4.dp)
-    ) {
+    // The text reads the amounts; the bar only repeats them visually. No merging of its own here, so inside a
+    // clickable row (Home's priorities) the amounts stay part of that row's TalkBack stop.
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         LinearProgressIndicator(
             progress = { progress.fraction },
             modifier = Modifier.fillMaxWidth().clearAndSetSemantics {}

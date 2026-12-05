@@ -44,14 +44,24 @@ class ContrastTest {
                 // Secondary text and the primary accent are also drawn on plain surfaces.
                 listOf("onSurfaceVariant on surface role #$i" to (c.onSurfaceVariant to bg))
                     .filter { bg != c.surfaceVariant } +
-                listOf("primary on surface role #$i" to (c.primary to bg))
+                listOf("primary on surface role #$i" to (c.primary to bg)) +
+                // Input errors are text too: under a field on a screen, a sheet or a dialog.
+                listOf("error on surface role #$i" to (c.error to bg))
         }
 
     private fun uiPairs(c: ColorScheme) = listOf(
         // Input borders and other boundaries a control needs to be found by (WCAG 1.4.11).
         "outline/surface" to (c.outline to c.surface),
         "outline/background" to (c.outline to c.background)
-    )
+    ) +
+        // Outlined fields, chips and buttons also sit on sheets (surfaceContainerLow), menus and dialogs.
+        listOf(
+            "outline/surfaceContainerLowest" to (c.outline to c.surfaceContainerLowest),
+            "outline/surfaceContainerLow" to (c.outline to c.surfaceContainerLow),
+            "outline/surfaceContainer" to (c.outline to c.surfaceContainer),
+            "outline/surfaceContainerHigh" to (c.outline to c.surfaceContainerHigh),
+            "outline/surfaceContainerHighest" to (c.outline to c.surfaceContainerHighest)
+        )
 
     private fun check(name: String, scheme: ColorScheme) {
         val failures =

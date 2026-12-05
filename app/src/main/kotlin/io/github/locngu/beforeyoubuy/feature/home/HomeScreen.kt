@@ -3,6 +3,7 @@ package io.github.locngu.beforeyoubuy.feature.home
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -184,7 +185,12 @@ private fun DecideRow(entry: WishlistEntry, onClick: () -> Unit, modifier: Modif
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface
             )
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // Flows, so with large fonts the status goes under the chip instead of breaking inside words.
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+                itemVerticalAlignment = Alignment.CenterVertically
+            ) {
                 StageChip(entry.stage)
                 // "Ready to decide" would only repeat the chip and the section title.
                 if (entry.stage != Stage.READY) StageStatus(entry.stage, entry.daysLeft)

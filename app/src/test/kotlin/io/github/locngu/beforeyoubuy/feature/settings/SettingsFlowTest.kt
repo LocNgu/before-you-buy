@@ -94,13 +94,10 @@ class SettingsFlowTest {
 
         waitingPeriodsSwitch().performClick()
         // The switch follows the stored value, which is written asynchronously: wait for it, don't assert at once.
-        composeRule.waitUntil(timeoutMillis = 5_000) {
-            composeRule.onAllNodes(
-                hasText("Waiting periods") and isToggleable() and isOff()
-            ).fetchSemanticsNodes().size ==
-                1
-        }
-        waitingPeriodsSwitch().assertIsOff()
+        composeRule.waitUntilExactlyOneExists(
+            hasText("Waiting periods") and isToggleable() and isOff(),
+            timeoutMillis = 5_000
+        )
         Espresso.pressBack()
         openSettings()
 

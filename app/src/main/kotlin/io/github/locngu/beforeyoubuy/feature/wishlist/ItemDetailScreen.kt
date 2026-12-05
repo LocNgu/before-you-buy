@@ -463,7 +463,12 @@ private fun Header(detail: ItemDetail, onMakePriority: () -> Unit) {
         if (detail.stage == Stage.PARKED) {
             NotAPriority(detail.waitProgress, onMakePriority.takeIf { item.canBePriority })
         } else {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // Flows, so with large fonts the status goes under the chip instead of breaking inside words.
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+                itemVerticalAlignment = Alignment.CenterVertically
+            ) {
                 StageChip(detail.stage, waiting = detail.recheckOn != null)
                 StageStatus(detail.stage, detail.daysLeft, detail.recheckOn, detail.savings?.shownToGo)
             }

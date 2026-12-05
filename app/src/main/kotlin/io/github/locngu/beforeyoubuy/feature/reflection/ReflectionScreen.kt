@@ -142,7 +142,7 @@ private fun Progress(page: ReflectionPage) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-        // The "Step 2 of 4" text above says it; the bar is only visual.
+        // The "Question 2 of 8" text above says it; the bar is only visual.
         LinearProgressIndicator(
             progress = { (step.ordinal + 1f) / count },
             modifier = Modifier.fillMaxWidth().clearAndSetSemantics {}

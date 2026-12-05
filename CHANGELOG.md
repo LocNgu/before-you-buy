@@ -11,7 +11,7 @@ All notable user-visible changes. Format: [Keep a Changelog](https://keepachange
 
 ### Changed
 
-- Screen readers: the savings bars no longer announce a bare percentage. They are read together with the amounts ("650 € of 1,600 € set aside · 950 € to go"), including the bar on each wishlist row, and the step bar in the reflection flow no longer repeats "Step 2 of 4".
+- Screen readers: the savings bars no longer announce a bare percentage. They are read together with the amounts ("650 € of 1,600 € set aside · 950 € to go"), on Home and on each wishlist row as part of the row. The progress bar in the reflection questions is no longer read out as a percentage either; "Question 2 of 8" above it says the same.
 
 ## [0.6.0] - 2026-11-01
 
