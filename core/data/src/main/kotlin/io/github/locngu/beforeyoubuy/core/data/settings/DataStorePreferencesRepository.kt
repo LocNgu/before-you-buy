@@ -1,5 +1,6 @@
 package io.github.locngu.beforeyoubuy.core.data.settings
 
+import androidx.datastore.core.DataMigration
 import androidx.datastore.core.DataStore
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
@@ -7,6 +8,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.longPreferencesKey
 import io.github.locngu.beforeyoubuy.core.domain.settings.AppPreferences
 import io.github.locngu.beforeyoubuy.core.domain.settings.NotificationPrefs
 import io.github.locngu.beforeyoubuy.core.domain.settings.PreferencesRepository
@@ -25,8 +27,14 @@ import kotlinx.coroutines.flow.retryWhen
  * [PreferencesRepository] on DataStore Preferences (ADR-0032). Only values the user set are stored; everything else
  * is a default computed on read. A corrupt file is replaced by an empty one, and a failed read is retried without
  * emitting anything, so a returning user never sees defaults (e.g. onboarding) because of a disk hiccup.
+ *
+ * Whether the notification permission was asked is stored as the [installId] that asked: the permission belongs to
+ * the phone, and Auto Backup carries this file to another one, where it must count as not asked (ADR-0055).
  */
-internal class DataStorePreferencesRepository(private val dataStore: DataStore<Preferences>) : PreferencesRepository {
+internal class DataStorePreferencesRepository(
+    private val dataStore: DataStore<Preferences>,
+    private val installId: Long
+) : PreferencesRepository {
     override val preferences: Flow<AppPreferences> = dataStore.data
         // Unlike catch, retryWhen keeps the flow alive, so later changes still arrive after a failed read.
         .retryWhen { cause, _ ->
@@ -49,7 +57,9 @@ internal class DataStorePreferencesRepository(private val dataStore: DataStore<P
     }
 
     override suspend fun setNotificationPermissionAsked(asked: Boolean) {
-        dataStore.edit { it[Keys.NOTIFICATION_PERMISSION_ASKED] = asked }
+        dataStore.edit {
+            if (asked) it[Keys.PERMISSION_ASKED_ON_INSTALL] = installId else it.remove(Keys.PERMISSION_ASKED_ON_INSTALL)
+        }
     }
 
     private fun Preferences.toAppPreferences(): AppPreferences {
@@ -61,7 +71,7 @@ internal class DataStorePreferencesRepository(private val dataStore: DataStore<P
                     ?: defaults.notifications.reflectionReminders
             ),
             onboardingComplete = this[Keys.ONBOARDING_COMPLETE] ?: defaults.onboardingComplete,
-            notificationPermissionAsked = this[Keys.NOTIFICATION_PERMISSION_ASKED]
+            notificationPermissionAsked = this[Keys.PERMISSION_ASKED_ON_INSTALL]?.let { it == installId }
                 ?: defaults.notificationPermissionAsked
         )
     }
@@ -70,7 +80,10 @@ internal class DataStorePreferencesRepository(private val dataStore: DataStore<P
         val NOTIFY_WAITING_PERIODS = booleanPreferencesKey("notify_waiting_periods")
         val NOTIFY_REFLECTION_REMINDERS = booleanPreferencesKey("notify_reflection_reminders")
         val ONBOARDING_COMPLETE = booleanPreferencesKey("onboarding_complete")
-        val NOTIFICATION_PERMISSION_ASKED = booleanPreferencesKey("notification_permission_asked")
+        val PERMISSION_ASKED_ON_INSTALL = longPreferencesKey("notification_permission_asked_install")
+
+        /** The plain flag of versions before backups existed; [permissionAskedPerInstall] replaces it. */
+        val LEGACY_PERMISSION_ASKED = booleanPreferencesKey("notification_permission_asked")
     }
 
     companion object {
@@ -82,11 +95,29 @@ internal class DataStorePreferencesRepository(private val dataStore: DataStore<P
          */
         fun createDataStore(
             scope: CoroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob()),
+            migrations: List<DataMigration<Preferences>> = emptyList(),
             file: () -> File
         ): DataStore<Preferences> = PreferenceDataStoreFactory.create(
             corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
+            migrations = migrations,
             scope = scope,
             produceFile = file
         )
+
+        /** Turns the old plain "permission asked" flag into the [installId] that asked, before the first read. */
+        fun permissionAskedPerInstall(installId: Long): DataMigration<Preferences> =
+            PermissionAskedPerInstall(installId)
+    }
+
+    private class PermissionAskedPerInstall(private val installId: Long) : DataMigration<Preferences> {
+        override suspend fun shouldMigrate(currentData: Preferences) = Keys.LEGACY_PERMISSION_ASKED in currentData
+
+        override suspend fun migrate(currentData: Preferences): Preferences {
+            val prefs = currentData.toMutablePreferences()
+            if (prefs.remove(Keys.LEGACY_PERMISSION_ASKED) == true) prefs[Keys.PERMISSION_ASKED_ON_INSTALL] = installId
+            return prefs.toPreferences()
+        }
+
+        override suspend fun cleanUp() = Unit
     }
 }
