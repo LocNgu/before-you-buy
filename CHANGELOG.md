@@ -10,6 +10,10 @@ All notable user-visible changes. Format: [Keep a Changelog](https://keepachange
 - The app now includes the licence texts and copyright notices of the third-party libraries it's built with, as their licences require. A screen to read them follows in a later version.
 - Backup, in Settings. "Export backup" saves everything in the app (wants, answers, decisions, fun money, photos and your settings) as one file, in a place you choose. "Import backup" shows what a file holds ("12 items, 30 decisions, 5 photos") and, after you confirm, replaces everything in the app with it; a file that is damaged, not a backup, or from a newer version of the app is refused and nothing changes. Android's phone-to-phone transfer now also carries your data to a new phone, and Android's backup to your Google account keeps everything except the photos (they would make it too large; export keeps them), still without the app having internet access.
 
+### Changed
+
+- Screen readers: the savings bars no longer announce a bare percentage. They are read together with the amounts ("650 € of 1,600 € set aside · 950 € to go"), including the bar on each wishlist row, and the step bar in the reflection flow no longer repeats "Step 2 of 4".
+
 ## [0.6.0] - 2026-11-01
 
 ### Changed
