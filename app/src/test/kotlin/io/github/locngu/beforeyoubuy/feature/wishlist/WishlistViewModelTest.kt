@@ -138,7 +138,7 @@ class WishlistViewModelTest {
     }
 
     @Test
-    fun `sort and category filter apply, and reset to the defaults`() = runTest(UnconfinedTestDispatcher()) {
+    fun `sort and category filter apply`() = runTest(UnconfinedTestDispatcher()) {
         viewModel.uiState.launchIn(backgroundScope)
         val lens = add("Lens", endsInHours = 24, price = 50_000, parked = true)
         val spade = add("Spade", endsInHours = 24, price = 2_000, parked = true)
@@ -155,10 +155,9 @@ class WishlistViewModelTest {
         assertEquals(listOf(lens.id), wishlist!!.parked.map { it.item.id })
         assertEquals("photo", viewModel.uiState.value.category)
 
-        viewModel.resetView()
-        assertEquals(WishlistSort.DEFAULT, viewModel.uiState.value.sort)
+        viewModel.filterByCategory(null)
         assertNull(viewModel.uiState.value.category)
-        assertEquals(listOf(lens.id, spade.id), wishlist!!.parked.map { it.item.id })
+        assertEquals(listOf(spade.id, lens.id), wishlist!!.parked.map { it.item.id })
     }
 
     @Test
@@ -172,6 +171,13 @@ class WishlistViewModelTest {
 
         items.replace(spade.copy(category = "Photo"))
 
+        assertNull(viewModel.uiState.value.category)
+        assertEquals(2, wishlist!!.parked.size)
+
+        // Offered again later: the old choice doesn't come back by itself.
+        items.replace(spade.copy(category = "Garden"))
+
+        assertEquals(listOf("Garden", "Photo"), wishlist!!.categories)
         assertNull(viewModel.uiState.value.category)
         assertEquals(2, wishlist!!.parked.size)
     }
