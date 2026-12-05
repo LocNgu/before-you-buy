@@ -321,7 +321,7 @@
 
     <!-- Savings per item (#23, ADR-0046): "set aside", never "saved" or "available". -->
     <string name="fun_money_wants_need_funding">Wants need their price set aside</string>
-    <string name="fun_money_wants_need_funding_explained">A want is ready to decide on once its price is set aside. Off: the waiting period and your reasons are enough.</string>
+    <string name="fun_money_wants_need_funding_explained">A want is ready to decide on once its price is set aside. If you turn this off, the waiting period and your reasons are enough.</string>
     <string name="savings_title">Set aside</string>
     <string name="savings_progress">%1$s of %2$s set aside · %3$s to go</string>
     <string name="savings_progress_complete">%1$s of %2$s set aside</string>
