@@ -11,7 +11,7 @@ All notable user-visible changes. Format: [Keep a Changelog](https://keepachange
 
 ### Changed
 
-- Copy review: English now says "Waiting period" instead of "Cooling off" everywhere, and the stage for a priority being funded reads "Setting aside" / "Wird zurückgelegt" instead of "Saving" / "Sparen". The full list of strings is in `docs/copy-review.md`.
+- Copy review: English now says "Waiting period" instead of "Cooling off" everywhere, and the stage for a priority being funded reads "Setting aside" / "Wird zurückgelegt" instead of "Saving" / "Sparen". At large font sizes, the fun money's „Herausnehmen“ button no longer breaks inside the word. The full list of strings is in `docs/copy-review.md`.
 
 ## [0.6.0] - 2026-11-01
 

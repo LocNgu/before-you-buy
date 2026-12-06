@@ -25,7 +25,7 @@ English UI text says "waiting period", never "cooling off" (code and docs may st
 - Changed: `stage_cooling_off`, `countdown_over`, `decision_cooling_done` (EN, term table); `stage_saving` (EN "Saving" → "Setting aside", DE "Sparen" → "Wird zurückgelegt", a status that differs from the "Zurücklegen" button); `fun_money_wants_need_funding` (DE, was a word-for-word copy of the English); `fun_money_wants_need_funding_explained` (EN and DE "Off: …" → a full sentence).
 - Left to #88: `home_money_unallocated` and the three keys that reuse "not yet set aside".
 - Plurals: every plural has `one` and `other` in both languages. German `notification_nudge_digest_title` and `home_considering_count` are identical in both forms by design.
-- Long words: every screen with screenshot tests is also tested in German at font scale 1.3 (`*ScreenshotDeLargeFontTest`), in a window tall enough to show the whole screen. Nothing clips. One open point: on the fun money screen the „Herausnehmen“ button breaks inside the word („Herausnehme-n“, `FunMoneyScreenshotDeLargeFontTest.setUp`).
+- Long words: every screen with screenshot tests is also tested in German at font scale 1.3 (`*ScreenshotDeLargeFontTest`), in a window tall enough to show the whole screen. Nothing clips or breaks inside a word; the fun money's „Herausnehmen“ button did („Herausnehme-n“) until its side padding was narrowed.
 
 ## Every string
 
