@@ -90,3 +90,7 @@ class SettingsScreenshotDeLightTest : SettingsScreenshotTest()
 
 @Config(qualifiers = "de-w411dp-h1300dp-night-xxhdpi")
 class SettingsScreenshotDeDarkTest : SettingsScreenshotTest()
+
+/** German at font scale 1.3 (issue #29), tall enough to show the whole screen: long words must wrap, not clip. */
+@Config(qualifiers = "de-w411dp-h1800dp-notnight-xxhdpi", fontScale = 1.3f)
+class SettingsScreenshotDeLargeFontTest : SettingsScreenshotTest()

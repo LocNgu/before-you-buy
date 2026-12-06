@@ -56,7 +56,7 @@
     <string name="wishlist_ready_to_decide">Bereit zur Entscheidung</string>
     <string name="stage_cooling_off">Wartezeit</string>
     <string name="stage_needs_reflection">Zum Überdenken</string>
-    <string name="stage_saving">Zurücklegen</string>
+    <string name="stage_saving">Wird zurückgelegt</string>
     <string name="stage_not_priority">Keine deiner Prioritäten</string>
     <string name="stage_ready">Bereit</string>
     <!-- Abschnitte der Wunschliste (ADR-0049): Prioritäten, dann Notwendiges, dann alle Wünsche ohne Platz („Wunschliste“). -->
@@ -298,7 +298,7 @@
     <string name="notification_permission_not_now">Jetzt nicht</string>
 
     <!-- Savings per item (#23, ADR-0046): "set aside", never "saved" or "available". -->
-    <string name="fun_money_wants_need_funding">Wünsche brauchen ihren Preis zurückgelegt</string>
+    <string name="fun_money_wants_need_funding">Preis zurücklegen, bevor du entscheidest</string>
     <string name="fun_money_wants_need_funding_explained">Ein Wunsch ist bereit zur Entscheidung, sobald der Preis zurückgelegt ist. Wenn du das ausschaltest, reichen die Wartezeit und deine Gründe.</string>
     <string name="savings_title">Zurückgelegt</string>
     <string name="savings_progress">%1$s von %2$s zurückgelegt · noch %3$s</string>
