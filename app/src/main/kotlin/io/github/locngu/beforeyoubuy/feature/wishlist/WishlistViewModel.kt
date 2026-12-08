@@ -73,6 +73,20 @@ class WishlistViewModel @Inject constructor(
     private val sort = MutableStateFlow(WishlistSort.DEFAULT)
     private val category = MutableStateFlow<String?>(null)
 
+    init {
+        // A chosen category is forgotten as soon as it's no longer offered, so it can't come back by itself when an
+        // item gets it again. Collected for the view model's whole life, not only while the wishlist is on screen:
+        // an item edited on its detail screen must drop the filter too (#83).
+        viewModelScope.launch {
+            items.observeActive().collect { active ->
+                val chosen = category.value
+                if (chosen != null && offeredCategory(filterCategoriesOf(active), chosen) == null) {
+                    category.compareAndSet(chosen, null)
+                }
+            }
+        }
+    }
+
     val uiState: StateFlow<WishlistUiState> =
         combine(
             combine(items.observeActive(), items.observeReflections(), observeSavings(items, pool), policies.policy) {
@@ -86,10 +100,7 @@ class WishlistViewModel @Inject constructor(
             sort,
             category
         ) { loaded, sort, chosen ->
-            val shown = offeredCategory(filterCategoriesOf(loaded.active), chosen)
-            // Forgotten once it's no longer offered, so it can't come back by itself when an item gets it again.
-            if (shown == null && chosen != null) category.compareAndSet(chosen, null)
-            Triple(loaded, sort, shown)
+            Triple(loaded, sort, offeredCategory(filterCategoriesOf(loaded.active), chosen))
         }
             .flatMapLatest { (loaded, sort, category) ->
                 val (active, reflections, savings, slots) = loaded

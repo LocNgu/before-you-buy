@@ -183,6 +183,28 @@ class WishlistViewModelTest {
     }
 
     @Test
+    fun `a category dropped while the wishlist isn't on screen doesn't come back`() =
+        runTest(UnconfinedTestDispatcher()) {
+            val lens = add("Lens", endsInHours = 24, parked = true)
+            val spade = add("Spade", endsInHours = 24, parked = true)
+            items.replace(lens.copy(category = "Photo"))
+            items.replace(spade.copy(category = "Garden"))
+            val onScreen = viewModel.uiState.launchIn(backgroundScope)
+            viewModel.filterByCategory("Garden")
+            assertEquals("Garden", viewModel.uiState.value.category)
+
+            // Item detail is open long enough for the wishlist to stop collecting; the spade is edited twice there.
+            onScreen.cancel()
+            advanceTimeBy(Duration.ofSeconds(10).toMillis())
+            items.replace(spade.copy(category = "Photo"))
+            items.replace(spade.copy(category = "Garden"))
+
+            viewModel.uiState.launchIn(backgroundScope)
+            assertNull(viewModel.uiState.value.category)
+            assertEquals(2, wishlist!!.parked.size)
+        }
+
+    @Test
     fun `items with a photo get a thumbnail`() = runTest(UnconfinedTestDispatcher()) {
         viewModel.uiState.launchIn(backgroundScope)
         val withPhoto = add("Camera", endsInHours = 24)
