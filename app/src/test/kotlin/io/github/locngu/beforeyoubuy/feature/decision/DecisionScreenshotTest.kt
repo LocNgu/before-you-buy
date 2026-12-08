@@ -226,6 +226,10 @@ class DecisionScreenshotEnTest : DecisionScreenshotTest(german = false)
 @Config(qualifiers = "de-w411dp-h891dp-notnight-xxhdpi")
 class DecisionScreenshotDeTest : DecisionScreenshotTest(german = true)
 
-/** Largest system font scale, longest language (#30). */
-@Config(qualifiers = "de-w411dp-h891dp-notnight-xxhdpi", fontScale = 2.0f)
+/** German at font scale 1.3 (issue #29), tall enough to show the whole screen: long words must wrap, not clip. */
+@Config(qualifiers = "de-w411dp-h1800dp-notnight-xxhdpi", fontScale = 1.3f)
 class DecisionScreenshotDeLargeFontTest : DecisionScreenshotTest(german = true)
+
+/** Largest system font scale (2.0), longest language (#30). */
+@Config(qualifiers = "de-w411dp-h891dp-notnight-xxhdpi", fontScale = 2.0f)
+class DecisionScreenshotDeMaxFontTest : DecisionScreenshotTest(german = true)

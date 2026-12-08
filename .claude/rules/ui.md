@@ -19,7 +19,7 @@ paths:
 
 ## Shared components (`ui/components/`)
 
-- `MoneyText(money)`: the only way to show an amount (whole units, rounded). `CountdownText(daysLeft)`: "23 days left" / "Cooling-off over" (≤ 0).
+- `MoneyText(money)`: the only way to show an amount (whole units, rounded). `CountdownText(daysLeft)`: "23 days left" / "Waiting period over" (≤ 0).
 - `SectionHeader` (a semantic heading), `EmptyState(title, body, action)`.
 - `PrimaryButton`/`SecondaryButton` look identical on purpose; put decision pairs in `ButtonPair` so both get the same width and height. Never make the "buy" side louder (ADR-0012).
 - Reuse these before writing a new one; a new shared component gets screenshot tests like the others.
@@ -38,7 +38,7 @@ paths:
 - A progress bar is either decorative (`clearAndSetSemantics {}` next to text that says the same, as in `SavingsProgressBar`, reflection) or gets a `stateDescription` with the amounts. Never leave a bare percentage.
 - Screens scroll (`verticalScroll`/`LazyColumn`) so font scale 2.0 never clips; no fixed heights on text containers.
 - `captureContent()` runs `checkAccessibility()` (`testing/Screenshots.kt`): touch targets and labels of clickable elements, and descriptions of bars that expose a range, over the semantics tree, for every screenshot test. Non-clickable images, sliders and long-click-only targets are not covered: review those by hand. The Accessibility Test Framework can't see Compose under Robolectric ("Composable content is not evaluated"), so it is not used. `ContrastTest` checks the palette for WCAG AA (4.5:1 text, 3:1 outlines) in light and dark: a regenerated palette must pass it.
-- Font scale: `…DeLargeFontTest` screenshot subclasses (`fontScale = 2.0f`, German) for Home, decision, head-to-head and item detail. Add one when a new core-loop screen is added.
+- Font scale: `…DeMaxFontTest` screenshot subclasses (`fontScale = 2.0f`, German; the 1.3 `…DeLargeFontTest` ones are for copy, see `copy-and-tone.md`) for Home, decision, head-to-head and item detail. Add one when a new core-loop screen is added.
 
 ## Tests
 

@@ -2,6 +2,7 @@ package io.github.locngu.beforeyoubuy.feature.money
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -240,15 +241,31 @@ private fun Adjust(state: FunMoneyUiState, form: FunMoneyForm, actions: FunMoney
             singleLine = true
         )
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            OutlinedButton(onClick = actions::add, enabled = state.canAdjust, modifier = Modifier.weight(1f)) {
+            OutlinedButton(
+                onClick = actions::add,
+                enabled = state.canAdjust,
+                modifier = Modifier.weight(1f),
+                contentPadding = AdjustButtonPadding
+            ) {
                 Text(stringResource(R.string.fun_money_add))
             }
-            OutlinedButton(onClick = actions::takeOut, enabled = state.canAdjust, modifier = Modifier.weight(1f)) {
+            OutlinedButton(
+                onClick = actions::takeOut,
+                enabled = state.canAdjust,
+                modifier = Modifier.weight(1f),
+                contentPadding = AdjustButtonPadding
+            ) {
                 Text(stringResource(R.string.fun_money_take_out))
             }
         }
     }
 }
+
+/**
+ * Narrower sides than the default 24 dp, so „Herausnehmen“ stays one word at font scale 1.3 (issue #29). The row sets
+ * the buttons' width, so this changes nothing at normal size.
+ */
+private val AdjustButtonPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
 
 /** An amount in the app's currency, read like a price (ADR-0027). */
 @Composable

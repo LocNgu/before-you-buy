@@ -74,6 +74,9 @@ class Notifier @Inject constructor(@param:ApplicationContext private val context
         return channel.importance != NotificationManagerCompat.IMPORTANCE_NONE
     }
 
+    /** Removes every notification the app shows, e.g. after a backup replaced the items they name by id. */
+    fun cancelAll() = manager.cancelAll()
+
     /** Shows [plan] as today's notification of its kind and returns its id. Shows nothing without the permission. */
     fun show(plan: NotificationPlan, today: LocalDate): Int? {
         // The explicit check also tells Lint the permission is handled.

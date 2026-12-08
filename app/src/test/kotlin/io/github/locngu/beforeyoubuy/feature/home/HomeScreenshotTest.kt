@@ -162,6 +162,10 @@ class HomeScreenshotDeLightTest : HomeScreenshotTest(german = true)
 @Config(qualifiers = "de-w411dp-h891dp-night-xxhdpi")
 class HomeScreenshotDeDarkTest : HomeScreenshotTest(german = true)
 
-/** Largest system font scale, longest language: scrolls, nothing is cut off or too small to press (#30). */
-@Config(qualifiers = "de-w411dp-h891dp-notnight-xxhdpi", fontScale = 2.0f)
+/** German at font scale 1.3 (issue #29), tall enough to show the whole screen: long words must wrap, not clip. */
+@Config(qualifiers = "de-w411dp-h1800dp-notnight-xxhdpi", fontScale = 1.3f)
 class HomeScreenshotDeLargeFontTest : HomeScreenshotTest(german = true)
+
+/** Largest system font scale (2.0), longest language: scrolls, nothing is cut off or too small to press (#30). */
+@Config(qualifiers = "de-w411dp-h891dp-notnight-xxhdpi", fontScale = 2.0f)
+class HomeScreenshotDeMaxFontTest : HomeScreenshotTest(german = true)
