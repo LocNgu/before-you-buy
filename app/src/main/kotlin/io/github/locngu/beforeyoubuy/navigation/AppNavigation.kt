@@ -40,8 +40,13 @@ import kotlinx.serialization.Serializable
 @Serializable
 data object Home : NavKey
 
+/**
+ * The wishlist. [opening] tells two openings apart: a notification tap opens it with a new one, so the entry gets its
+ * own view model and starts from the default sort and filter even while the wishlist is already on the back stack
+ * ([backStackFor], #83, ADR-0037).
+ */
 @Serializable
-data object Wishlist : NavKey
+data class Wishlist(val opening: Int = 0) : NavKey
 
 /** One item's detail (brief §6.3). The id is [io.github.locngu.beforeyoubuy.core.domain.item.ItemId.value]. */
 @Serializable
@@ -87,7 +92,7 @@ fun AppNavigation(notificationTap: NotificationTap? = null, onNotificationTapSho
     val backStack = rememberNavBackStack(Home)
     LaunchedEffect(notificationTap) {
         if (notificationTap == null) return@LaunchedEffect
-        val keys = backStackFor(notificationTap)
+        val keys = backStackFor(notificationTap, current = backStack)
         // One change, so no frame shows an empty back stack.
         Snapshot.withMutableSnapshot {
             backStack.clear()
@@ -116,7 +121,7 @@ fun AppNavigation(notificationTap: NotificationTap? = null, onNotificationTapSho
                         onAdd = { quickAdd.open() },
                         // Straight to the decision, which offers the questions if answers are missing. Back returns to Home.
                         onOpenDecision = { backStack.open(ItemDecision(it.value)) },
-                        onOpenWishlist = { backStack.open(Wishlist) },
+                        onOpenWishlist = { backStack.open(Wishlist()) },
                         onOpenHistory = { backStack.open(History) },
                         onOpenSettings = { backStack.open(Settings) },
                         onOpenFunMoney = { backStack.open(FunMoney) },
@@ -222,11 +227,14 @@ fun AppNavigation(notificationTap: NotificationTap? = null, onNotificationTapSho
 
 /**
  * The back stack a notification tap opens: its screen on top of the screens that lead there, so back goes through
- * item detail and the wishlist to Home.
+ * item detail and the wishlist to Home. The wishlist is a new opening, not one on the [current] back stack: replacing
+ * the stack in one change keeps the view models of keys that stay, and a kept wishlist would keep its sort and filter,
+ * which could hide the item the notification is about (#83).
  */
-fun backStackFor(tap: NotificationTap): List<NavKey> {
+fun backStackFor(tap: NotificationTap, current: List<NavKey> = emptyList()): List<NavKey> {
     val itemId = tap.itemId?.value
-    val toWishlist = listOf(Home, Wishlist)
+    val wishlist = Wishlist(opening = current.filterIsInstance<Wishlist>().maxOfOrNull { it.opening + 1 } ?: 0)
+    val toWishlist = listOf(Home, wishlist)
     if (itemId == null) return toWishlist
     val toItem = toWishlist + ItemDetail(itemId)
     return when (tap.target) {

@@ -353,6 +353,8 @@ class WishlistTest {
         assertEquals(listOf(2), wishlist.priorities.map { it.rank })
         assertEquals(listOf(3L), wishlist.needs.map { it.item.id.value })
         assertEquals(listOf(4L), wishlist.parked.map { it.item.id.value })
+        // The slots used count every priority, also the one the filter hides.
+        assertEquals(2, wishlist.slotsUsed)
     }
 
     @Test
@@ -380,6 +382,30 @@ class WishlistTest {
             listOf("Garden", "Photo"),
             sorted(listOf(one, same, other), WishlistSort(), category = "Garden").categories
         )
+    }
+
+    @Test
+    fun `a chosen category is kept only while it's offered, matched ignoring case and spaces`() {
+        val lens = parkedAt(1, 100, "2026-01-01T00:00:00Z", "Photo")
+        val spade = parkedAt(2, 100, "2026-01-01T00:00:00Z", " garden")
+        val ended = parkedAt(3, 100, "2026-01-01T00:00:00Z", "Books").copy(status = ItemStatus.REJECTED)
+
+        val offered = filterCategoriesOf(listOf(lens, spade, ended))
+
+        assertEquals(listOf("garden", "Photo"), offered)
+        assertEquals(" PHOTO ", offeredCategory(offered, " PHOTO "))
+        assertNull(offeredCategory(offered, "Books"))
+        assertNull(offeredCategory(offered, null))
+        assertTrue(filterCategoriesOf(listOf(lens, ended)).isEmpty())
+        assertNull(offeredCategory(filterCategoriesOf(listOf(lens)), "Photo"))
+    }
+
+    @Test
+    fun `same category ignores case and surrounding spaces, never a missing one`() {
+        assertTrue(sameCategory(" Photo", "photo "))
+        assertFalse(sameCategory("Photo", "Photography"))
+        assertFalse(sameCategory(null, "Photo"))
+        assertFalse(sameCategory(null, null))
     }
 
     @Test

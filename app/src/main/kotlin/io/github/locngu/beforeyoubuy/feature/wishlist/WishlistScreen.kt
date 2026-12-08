@@ -1,6 +1,5 @@
 package io.github.locngu.beforeyoubuy.feature.wishlist
 
-import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -32,7 +31,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -63,6 +61,7 @@ import io.github.locngu.beforeyoubuy.core.domain.wishlist.SortField
 import io.github.locngu.beforeyoubuy.core.domain.wishlist.Wishlist
 import io.github.locngu.beforeyoubuy.core.domain.wishlist.WishlistEntry
 import io.github.locngu.beforeyoubuy.core.domain.wishlist.WishlistSort
+import io.github.locngu.beforeyoubuy.core.domain.wishlist.sameCategory
 import io.github.locngu.beforeyoubuy.feature.capture.QuickAddButton
 import io.github.locngu.beforeyoubuy.feature.priorities.PriorityEvent
 import io.github.locngu.beforeyoubuy.feature.priorities.PrioritySlotsDialog
@@ -100,11 +99,6 @@ fun WishlistScreen(
                 priorityMessage(event, resources)?.let { snackbarHostState.showSnackbar(it) }
             }
         }
-    }
-    // Sort and filter aren't remembered: leaving the wishlist (not a rotation) puts them back (#83).
-    val activity = LocalActivity.current
-    DisposableEffect(viewModel) {
-        onDispose { if (activity?.isChangingConfigurations != true) viewModel.resetView() }
     }
     WishlistContent(
         state = state,
@@ -193,9 +187,12 @@ private fun WishlistList(
         if (wishlist.categories.isNotEmpty()) {
             item(key = "category-filter") { CategoryChips(wishlist.categories, state.category, onFilterCategory) }
         }
-        // Always shown: every new want starts on the wishlist, and this is where its wait can start (ADR-0049).
-        item(key = "header-priorities") {
-            PrioritiesHeader(wishlist.priorities.size, state.prioritySlots, onChange = { changingSlots = true })
+        // Always shown without a filter: every new want starts on the wishlist, and this is where its wait can start
+        // (ADR-0049). A filter that leaves it empty hides it, like the other sections (#83).
+        if (state.category == null || wishlist.priorities.isNotEmpty()) {
+            item(key = "header-priorities") {
+                PrioritiesHeader(wishlist.slotsUsed, state.prioritySlots, onChange = { changingSlots = true })
+            }
         }
         items(wishlist.priorities, key = { it.entry.item.id.value }) { priority ->
             WishlistRow(
@@ -291,7 +288,7 @@ private fun CategoryChips(categories: List<String>, selected: String?, onSelect:
         )
         categories.forEach { category ->
             FilterChip(
-                selected = selected != null && selected.trim().equals(category, ignoreCase = true),
+                selected = sameCategory(selected, category),
                 onClick = { onSelect(category) },
                 label = { Text(category) }
             )
