@@ -32,7 +32,7 @@ enum class HistoryTab { BOUGHT, DECIDED_AGAINST }
 
 /**
  * What history shows: the selected [tab] and [period], and both lists for that period. [bought] and [decidedAgainst]
- * are null until the first load; empty means nothing in the period. [summary] counts both for the period (ADR-0055),
+ * are null until the first load; empty means nothing in the period. [summary] counts both for the period (ADR-0056),
  * null until the first load.
  */
 data class HistoryUiState(

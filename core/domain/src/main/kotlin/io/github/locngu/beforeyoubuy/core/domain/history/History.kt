@@ -116,7 +116,7 @@ fun decidedAgainstOf(
 }
 
 /**
- * The counts above History's lists (ADR-0055): [waitedFor] plain buys, the ones that waited their whole period (no early
+ * The counts above History's lists (ADR-0056): [waitedFor] plain buys, the ones that waited their whole period (no early
  * buys, no needs), and [letGo] decided-against items. Counts only, no money. Each is at least 0; the line shows a part
  * only when it is above 0.
  */
@@ -127,7 +127,7 @@ data class HistorySummary(val waitedFor: Int, val letGo: Int) {
 
 /**
  * The summary line of one period: [bought] and [decidedAgainst] are the lists [boughtOf] and [decidedAgainstOf] made
- * for it. Early buys and needs are left out of the first count and mentioned nowhere (ADR-0012, ADR-0055).
+ * for it. Early buys and needs are left out of the first count and mentioned nowhere (ADR-0012, ADR-0056).
  */
 fun historySummaryOf(bought: List<BoughtEntry>, decidedAgainst: DecidedAgainst): HistorySummary = HistorySummary(
     waitedFor = bought.count { !it.early && !it.need },
@@ -136,7 +136,7 @@ fun historySummaryOf(bought: List<BoughtEntry>, decidedAgainst: DecidedAgainst):
 
 /**
  * Calendar days from adding [item] to the day of [decision] in [zone] (ADR-0018), never negative: the number History
- * shows as "Considered for N days", and the one the "bought as planned" confirmation names (ADR-0055).
+ * shows as "Considered for N days", and the one the "bought as planned" confirmation names (ADR-0056).
  */
 fun consideredForDaysOf(item: Item, decision: Decision, zone: ZoneId): Int =
     daysBetween(item.addedAt.atZone(zone).toLocalDate(), decision.decidedAt.atZone(zone).toLocalDate())

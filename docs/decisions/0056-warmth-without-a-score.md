@@ -1,4 +1,4 @@
-# ADR-0055: Warmth without a score: "bought as planned", "let go" names what it's kept for, History shows both sides
+# ADR-0056: Warmth without a score: "bought as planned", "let go" names what it's kept for, History shows both sides
 
 **Status**: accepted
 **Type**: product

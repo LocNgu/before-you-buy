@@ -122,7 +122,7 @@ class DecisionViewModelTest {
             viewModel.onPriceChange("1100")
             viewModel.confirm()
 
-            // Added 30 days ago: the warm line names them (ADR-0055).
+            // Added 30 days ago: the warm line names them (ADR-0056).
             assertEquals(DecisionOutcome.Bought(BoughtConfirmation.Waited(30)), awaitItem())
         }
         val decision = items.decisions.single()
@@ -163,7 +163,7 @@ class DecisionViewModelTest {
             viewModel.onEarlyReasonChange("Old one broke")
             assertTrue(viewModel.uiState.value.purchase!!.isValid)
             viewModel.confirm()
-            // No warmth for an early buy, and nothing that marks the difference (ADR-0055).
+            // No warmth for an early buy, and nothing that marks the difference (ADR-0056).
             assertEquals(DecisionOutcome.Bought(BoughtConfirmation.Neutral), awaitItem())
         }
         val decision = items.decisions.single()

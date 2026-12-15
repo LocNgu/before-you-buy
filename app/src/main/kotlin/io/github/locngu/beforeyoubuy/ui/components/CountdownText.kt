@@ -11,7 +11,7 @@ import androidx.compose.ui.text.TextStyle
 import io.github.locngu.beforeyoubuy.R
 
 /**
- * What's left of a cooling-off period: "23 days left", or "Cooling-off over" once [daysLeft] is 0
+ * What's left of a cooling-off period: "23 days left", or "Waiting period over" once [daysLeft] is 0
  * or less. Informational, so it uses a quiet colour and never the error or a warning colour (ADR-0028).
  *
  * [daysLeft] counts calendar days (ADR-0018); the caller recomputes it when the date changes.

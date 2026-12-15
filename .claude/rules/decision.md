@@ -6,7 +6,7 @@ paths:
   - "app/src/test/kotlin/**/feature/decision/**/*"
 ---
 
-# Decision screen (brief §5 "Decisions", §6.5, §7, ADR-0006, ADR-0008, ADR-0012, ADR-0028, ADR-0040, ADR-0048, ADR-0055)
+# Decision screen (brief §5 "Decisions", §6.5, §7, ADR-0006, ADR-0008, ADR-0012, ADR-0028, ADR-0040, ADR-0048, ADR-0056)
 
 ## Rules (`:core:domain` `decision/`)
 
@@ -16,7 +16,7 @@ paths:
 - `purchaseDates(item, path, today, zone)`: from the running wait's end date (Buy, a priority) or the added date (need, early, a parked want) to today. `checkPurchase` = price parses + early reason non-blank + date in range. `purchaseDecision` decides a today purchase at `now`, an earlier day at its last millisecond (so a dated-back Buy is still Ready); it throws for an invalid form.
 - `waitDecision`: `waitUntil` = start of the chosen day in the zone (calendar days, ADR-0018), at least `earliestWaitDate` (tomorrow). `rejectDecision`: note trimmed, blank → null.
 - Opportunity cost (`OpportunityCost.kt`, ADR-0048): `opportunityCostOf(item, active, savings, funMoney)` → at most one `OpportunityCostLine` per kind, in this order: `DelaysPriority` (priorities other than the item funded in rank order from `unallocated` + one monthly amount a month; buying vs not buying differs by the price; the highest-ranked priority moved by ≥ 1 whole month; a priority holding its price is skipped), `ShareOfGoal` (price ÷ the highest-ranked other priority's price, % half up, 0 = "less than 1 %", none above 100 %), `MonthsOfAllowance` (0 = less than a month, else half up, `exact` for a whole multiple), `SmallerItemsCombined` (cheapest other active items priced > 0 whose sum ≤ price, ≥ 2, `total`, `all` = every other active item). Fun money lines only for a want with fun money set up and a monthly amount > 0; a free item gets nothing; amounts relabeled to the item's currency. `keepFor()` is the top line if it's `AboutPriority`, else null. `OPPORTUNITY_COST_DETAIL_LINES` (2) for item detail. All arithmetic in `BigInteger`.
-- Confirmation (ADR-0055): `boughtConfirmationOf(item, decision, zone)` → `Waited(days)` for a plain `BUY` (`consideredForDaysOf`, the number History shows), `Enjoy` when that is 0, `Neutral` for `BUY_EARLY` and `BUY_NEED`. `DecisionOutcome.Bought(confirmation)` and `Rejected(price, keepFor)` carry what the snackbar needs; `decisionMessage(outcome, resources, locale)` (`DecisionMessage.kt`) builds the text. Plain text only: no animation, sound or badge. The notification's "Let it go" stays silent.
+- Confirmation (ADR-0056): `boughtConfirmationOf(item, decision, zone)` → `Waited(days)` for a plain `BUY` (`consideredForDaysOf`, the number History shows), `Enjoy` when that is 0, `Neutral` for `BUY_EARLY` and `BUY_NEED`. `DecisionOutcome.Bought(confirmation)` and `Rejected(price, keepFor)` carry what the snackbar needs; `decisionMessage(outcome, resources, locale)` (`DecisionMessage.kt`) builds the text. Plain text only: no animation, sound or badge. The notification's "Let it go" stays silent.
 - Every decision still goes through `applyDecision` (lifecycle) and `recordDecision` (compare-and-set). No second set of rules.
 
 ## Screen and view model (`:app` `feature/decision/`)

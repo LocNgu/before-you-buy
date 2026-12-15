@@ -7,7 +7,7 @@ import io.github.locngu.beforeyoubuy.core.domain.money.format
 import java.util.Locale
 
 /**
- * The plain-text confirmation after a decision (ADR-0040, amended by ADR-0055). A plain Buy says how long the user
+ * The plain-text confirmation after a decision (ADR-0040, amended by ADR-0056). A plain Buy says how long the user
  * waited; an early buy and a need keep the neutral line, so nothing marks the difference; letting go names the priority
  * the money stays for, as "Don't buy" did, and otherwise says where the item went. No animation, badge or sound.
  * [Waiting][DecisionOutcome.Waiting] has none: the screen just closes.

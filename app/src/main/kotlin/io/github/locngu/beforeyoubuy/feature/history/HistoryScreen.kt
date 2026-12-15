@@ -104,7 +104,7 @@ fun HistoryContent(
 }
 
 /**
- * "You bought 5 things you'd waited for · You let 12 go", above the tabs and following the period (ADR-0055). Counts
+ * "You bought 5 things you'd waited for · You let 12 go", above the tabs and following the period (ADR-0056). Counts
  * only, no money; a part at 0 is left out. Plain text: no icon, colour or celebration (ADR-0012).
  */
 @Composable

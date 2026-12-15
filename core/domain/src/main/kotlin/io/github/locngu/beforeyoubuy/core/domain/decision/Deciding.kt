@@ -231,7 +231,7 @@ fun rejectDecision(form: DecisionForm, now: Instant): Decision =
     Decision(DecisionType.REJECT, now, note = form.note.trim().ifEmpty { null })
 
 /**
- * What the confirmation after a purchase says (ADR-0055). Plain text, no animation, badge or sound.
+ * What the confirmation after a purchase says (ADR-0056). Plain text, no animation, badge or sound.
  * Only a plain [DecisionType.BUY] is warm; early buys and needs get the neutral line, so nothing marks the difference
  * (ADR-0012).
  */

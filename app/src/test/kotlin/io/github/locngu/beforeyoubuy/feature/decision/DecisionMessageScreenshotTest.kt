@@ -28,7 +28,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * The confirmations after a decision as the snackbar shows them (ADR-0055): bought as planned, the same day, the
+ * The confirmations after a decision as the snackbar shows them (ADR-0056): bought as planned, the same day, the
  * neutral line of an early buy or a need, and letting go with and without a priority named; in English and German.
  * Record: `./gradlew :app:recordRoborazziDebug`.
  */

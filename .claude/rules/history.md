@@ -6,7 +6,7 @@ paths:
   - "app/src/test/kotlin/**/feature/history/**/*"
 ---
 
-# History (brief §6.6, ADR-0012, ADR-0018, ADR-0033, ADR-0034, ADR-0041, ADR-0055)
+# History (brief §6.6, ADR-0012, ADR-0018, ADR-0033, ADR-0034, ADR-0041, ADR-0056)
 
 ## Rules (`:core:domain` `history/`)
 
@@ -14,7 +14,7 @@ paths:
 - `BoughtEntry`: `paid` (actual price), `wishlistPrice` only if it differs (exact comparison), `boughtOn` (the decision date: purchases may be dated back, ADR-0040), `consideredForDays` (calendar days from `addedAt`, never negative), `early` (`BUY_EARLY`), `need` (`BUY_NEED`). `DecidedAgainstEntry`: `price` (the item's), `decidedOn`, `note`.
 - `DecidedAgainst.total` is the exact sum of the listed prices (`total(currency)`), zero when empty; display rounds once (ADR-0034).
 - `HistoryPeriod` (`THIS_MONTH`, `THIS_YEAR`, `ALL`) compares calendar month/year of the decision date in the zone with today's. `untilHistoryChanges` is the time to the next midnight.
-- `historySummaryOf(bought, decidedAgainst)` (ADR-0055) → `HistorySummary(waitedFor, letGo)` for the same period: plain buys only (not `early`, not `need`) and all decided-against entries; `isEmpty` when both are 0. Counts only, no money. `consideredForDaysOf(item, decision, zone)` is the one "Considered for N days" number, shared with the decision confirmation.
+- `historySummaryOf(bought, decidedAgainst)` (ADR-0056) → `HistorySummary(waitedFor, letGo)` for the same period: plain buys only (not `early`, not `need`) and all decided-against entries; `isEmpty` when both are 0. Counts only, no money. `consideredForDaysOf(item, decision, zone)` is the one "Considered for N days" number, shared with the decision confirmation.
 - `historyDetailOf(item, decisions, reflection, zone)`: the entry by the **last** decision, or null for an active item or one whose ending decision doesn't fit.
 - `wantedAgain(item, policy, now, zone)`: rejected items only. A new `WANT` (`ItemId.NEW`) with name, price, link, photo, category, notes and a still-future target date, `addedAt = now`, `coolingOffDays` from the tiers, parked like a new capture (ADR-0049). Never copies answers, kind, `recheckAt`, priority or `markedAsNeedAt`.
 

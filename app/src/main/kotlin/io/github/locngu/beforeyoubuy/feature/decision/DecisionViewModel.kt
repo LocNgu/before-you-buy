@@ -79,10 +79,10 @@ enum class DecisionStep {
 
 /** How a decision ended the screen. */
 sealed interface DecisionOutcome {
-    /** Bought; [confirmation] says whether the confirmation is warm (a plain Buy) or neutral (ADR-0055). */
+    /** Bought; [confirmation] says whether the confirmation is warm (a plain Buy) or neutral (ADR-0056). */
     data class Bought(val confirmation: BoughtConfirmation) : DecisionOutcome
 
-    /** Let go; [keepFor] is the priority the money stays for, as "Don't buy" named it (ADR-0048, ADR-0055). */
+    /** Let go; [keepFor] is the priority the money stays for, as "Don't buy" named it (ADR-0048, ADR-0056). */
     data class Rejected(val price: Money, val keepFor: OpportunityCostLine.AboutPriority?) : DecisionOutcome
 
     data class Waiting(val until: LocalDate) : DecisionOutcome
