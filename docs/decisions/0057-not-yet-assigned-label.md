@@ -1,4 +1,4 @@
-# ADR-0055: The fun money's third number is "Not yet assigned"
+# ADR-0057: The fun money's third number is "Not yet assigned"
 
 **Status**: accepted
 **Type**: product

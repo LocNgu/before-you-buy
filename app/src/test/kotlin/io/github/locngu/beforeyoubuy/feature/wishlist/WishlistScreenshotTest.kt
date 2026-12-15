@@ -183,3 +183,7 @@ class WishlistScreenshotEnTest : WishlistScreenshotTest(german = false)
 
 @Config(qualifiers = "de-w411dp-h891dp-notnight-xxhdpi")
 class WishlistScreenshotDeTest : WishlistScreenshotTest(german = true)
+
+/** German at font scale 1.3 (issue #29), tall enough to show the whole screen: long words must wrap, not clip. */
+@Config(qualifiers = "de-w411dp-h1800dp-notnight-xxhdpi", fontScale = 1.3f)
+class WishlistScreenshotDeLargeFontTest : WishlistScreenshotTest(german = true)
