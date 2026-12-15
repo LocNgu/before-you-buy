@@ -14,6 +14,10 @@ All notable user-visible changes. Format: [Keep a Changelog](https://keepachange
 
 - Copy review: English now says "Waiting period" instead of "Cooling off" everywhere, and the stage for a priority being funded reads "Setting aside" / "Wird zurückgelegt" instead of "Saving" / "Sparen". At large font sizes, the fun money's „Herausnehmen“ button no longer breaks inside the word. The full list of strings is in `docs/copy-review.md`.
 
+### Changed
+
+- Screen readers: the savings bars no longer announce a bare percentage. They are read together with the amounts ("650 € of 1,600 € set aside · 950 € to go"), including the bar on each wishlist row, and the step bar in the reflection flow no longer repeats "Step 2 of 4".
+
 ## [0.6.0] - 2026-11-01
 
 ### Changed
