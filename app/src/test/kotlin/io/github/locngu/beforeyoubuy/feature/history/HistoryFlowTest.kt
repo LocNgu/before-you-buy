@@ -39,8 +39,12 @@ class HistoryFlowTest {
     private fun button(text: String, substring: Boolean = false): SemanticsNodeInteraction =
         composeRule.onNode(hasText(text, substring = substring) and hasClickAction())
 
-    /** Taps a button, scrolling to it first if it's in a scrolling screen. */
+    /**
+     * Taps a button, scrolling to it first if it's in a scrolling screen. Waits for it first: the screens load from the
+     * database off the main thread, so right after a navigation the button may not be there yet.
+     */
     private fun tap(text: String, substring: Boolean = false) {
+        composeRule.waitUntilExactlyOneExists(hasText(text, substring = substring) and hasClickAction(), 5_000)
         val node = button(text, substring)
         if (runCatching { node.assert(hasAnyAncestor(hasScrollAction())) }.isSuccess) node.performScrollTo()
         node.performClick()

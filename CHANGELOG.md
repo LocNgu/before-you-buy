@@ -9,6 +9,15 @@ All notable user-visible changes. Format: [Keep a Changelog](https://keepachange
 - Sort and filter on the wishlist. "Sort" in the top bar orders your needs and the wishlist by when you added them (oldest or newest first) or by price (low to high or high to low); your priorities always stay in rank order. When your items use two or more categories, chips above the list show one category at a time, or "All"; the filter applies to every section and leaves out sections with nothing in them. Sort and filter start fresh each time you open the wishlist. When you type a category in quick add or edit, the categories you already use are suggested, so "Photo" and "photo" don't end up as two.
 - Settings, from the gear next to "History" on Home. Fun money opens its screen; "Priority slots" shows how many are used and changes how many there are, like the wishlist's "Change". Switch the waiting period notifications and the reflection reminders on or off; when your phone blocks the app's notifications, or one kind of them, Settings says so and opens the right page of the system settings. On Android 13 and later, "App language" opens the system's language page for the app; on older versions the app follows the system language. About shows the version, the licence (source available, free for personal and non-commercial use), a link to the source code and what happens with your data: everything stays on your phone.
 - The app now includes the licence texts and copyright notices of the third-party libraries it's built with, as their licences require. A screen to read them follows in a later version.
+- Backup, in Settings. "Export backup" saves everything in the app (wants, answers, decisions, fun money, photos and your settings) as one file, in a place you choose. "Import backup" shows what a file holds ("12 items, 30 decisions, 5 photos") and, after you confirm, replaces everything in the app with it; a file that is damaged, not a backup, or from a newer version of the app is refused and nothing changes. Android's phone-to-phone transfer now also carries your data to a new phone, and Android's backup to your Google account keeps everything except the photos (they would make it too large; export keeps them), still without the app having internet access.
+
+### Changed
+
+- Copy review: English now says "Waiting period" instead of "Cooling off" everywhere, and the stage for a priority being funded reads "Setting aside" / "Wird zurückgelegt" instead of "Saving" / "Sparen". At large font sizes, the fun money's „Herausnehmen“ button no longer breaks inside the word. The full list of strings is in `docs/copy-review.md`.
+
+### Changed
+
+- Screen readers: the savings bars no longer announce a bare percentage. They are read together with the amounts ("650 € of 1,600 € set aside · 950 € to go"), including the bar on each wishlist row, and the step bar in the reflection flow no longer repeats "Step 2 of 4".
 
 ## [0.6.0] - 2026-11-01
 
