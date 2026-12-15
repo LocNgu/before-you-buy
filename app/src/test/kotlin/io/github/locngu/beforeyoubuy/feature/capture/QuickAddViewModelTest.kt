@@ -2,8 +2,12 @@ package io.github.locngu.beforeyoubuy.feature.capture
 
 import app.cash.turbine.test
 import io.github.locngu.beforeyoubuy.core.domain.capture.CaptureForm
+import io.github.locngu.beforeyoubuy.core.domain.item.Decision
+import io.github.locngu.beforeyoubuy.core.domain.item.DecisionType
+import io.github.locngu.beforeyoubuy.core.domain.item.Item
 import io.github.locngu.beforeyoubuy.core.domain.item.ItemId
 import io.github.locngu.beforeyoubuy.core.domain.item.ItemKind
+import io.github.locngu.beforeyoubuy.core.domain.item.ItemStatus
 import io.github.locngu.beforeyoubuy.core.domain.money.Money
 import io.github.locngu.beforeyoubuy.core.domain.money.MoneyParseResult
 import io.github.locngu.beforeyoubuy.feature.priorities.PriorityEvent
@@ -342,5 +346,26 @@ class QuickAddViewModelTest {
         gate.complete(Unit)
         assertFalse(state.visible)
         assertEquals(1, items.stored.size)
+    }
+
+    /** Stores an item with [category] and ends it as [status], so it's in history. */
+    private suspend fun ended(name: String, category: String, status: ItemStatus) {
+        val id = items.add(Item(ItemId.NEW, name, Money(5_000, "EUR"), now, coolingOffDays = 30, category = category))
+        val stored = items.stored.single { it.id == id }
+        val type = if (status == ItemStatus.PURCHASED) DecisionType.BUY else DecisionType.REJECT
+        val price = if (status == ItemStatus.PURCHASED) stored.price else null
+        items.recordDecision(stored, Decision(type, now, actualPrice = price), stored.copy(status = status))
+    }
+
+    @Test
+    fun `suggests the categories of active and history items, de-duplicated`() = runTest {
+        items.add(Item(ItemId.NEW, "Camera", Money(90_000, "EUR"), now, coolingOffDays = 30, category = "Photo"))
+        ended("Bike", "garden", ItemStatus.PURCHASED)
+        ended("Lamp", "Books", ItemStatus.REJECTED)
+        ended("Vase", " PHOTO", ItemStatus.REJECTED)
+
+        viewModel.open()
+
+        assertEquals(listOf("Books", "garden", "Photo"), state.categories)
     }
 }

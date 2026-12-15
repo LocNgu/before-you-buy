@@ -37,10 +37,22 @@ class NotificationLinksTest {
         fun stack(target: NotificationTarget, id: Long? = 3) =
             backStackFor(NotificationTap(target, id?.let(::ItemId), 1))
 
-        assertEquals(listOf(Home, Wishlist), stack(NotificationTarget.WISHLIST, id = null))
-        assertEquals(listOf(Home, Wishlist, ItemDetail(3)), stack(NotificationTarget.ITEM))
-        assertEquals(listOf(Home, Wishlist, ItemDetail(3), ItemDecision(3)), stack(NotificationTarget.DECISION))
-        assertEquals(listOf(Home, Wishlist, ItemDetail(3), ItemReflection(3)), stack(NotificationTarget.REFLECTION))
+        assertEquals(listOf(Home, Wishlist()), stack(NotificationTarget.WISHLIST, id = null))
+        assertEquals(listOf(Home, Wishlist(), ItemDetail(3)), stack(NotificationTarget.ITEM))
+        assertEquals(listOf(Home, Wishlist(), ItemDetail(3), ItemDecision(3)), stack(NotificationTarget.DECISION))
+        assertEquals(listOf(Home, Wishlist(), ItemDetail(3), ItemReflection(3)), stack(NotificationTarget.REFLECTION))
+    }
+
+    @Test
+    fun `a tap while the wishlist is open opens a new one, which starts from the default sort and filter`() {
+        val tap = NotificationTap(NotificationTarget.ITEM, ItemId(3), 1)
+        val open = listOf(Home, Wishlist(), ItemDetail(1))
+
+        val opened = backStackFor(tap, current = open)
+
+        // A key that isn't on the stack gets its own view model; the old wishlist's is cleared (ADR-0037).
+        assertEquals(listOf(Home, Wishlist(opening = 1), ItemDetail(3)), opened)
+        assertEquals(Wishlist(opening = 2), backStackFor(tap, current = opened)[1])
     }
 
     @Test

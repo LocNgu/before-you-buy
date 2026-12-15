@@ -1,6 +1,8 @@
 package io.github.locngu.beforeyoubuy.feature.wishlist
 
 import app.cash.turbine.test
+import io.github.locngu.beforeyoubuy.core.domain.item.Decision
+import io.github.locngu.beforeyoubuy.core.domain.item.DecisionType
 import io.github.locngu.beforeyoubuy.core.domain.item.Item
 import io.github.locngu.beforeyoubuy.core.domain.item.ItemId
 import io.github.locngu.beforeyoubuy.core.domain.item.ItemKind
@@ -326,5 +328,24 @@ class ItemEditViewModelTest {
         }
         assertNull(state.confirmRelease)
         assertEquals(ItemKind.NEED, items.stored.single().kind)
+    }
+
+    /** Stores an item with [category] and ends it as [status], so it's in history. */
+    private suspend fun ended(name: String, category: String, status: ItemStatus) {
+        val id = items.add(Item(ItemId.NEW, name, Money(5_000, "EUR"), added, coolingOffDays = 30, category = category))
+        val stored = items.stored.single { it.id == id }
+        val type = if (status == ItemStatus.PURCHASED) DecisionType.BUY else DecisionType.REJECT
+        val price = if (status == ItemStatus.PURCHASED) stored.price else null
+        items.recordDecision(stored, Decision(type, added, actualPrice = price), stored.copy(status = status))
+    }
+
+    @Test
+    fun `suggests the categories of active and history items, de-duplicated`() = runTest(UnconfinedTestDispatcher()) {
+        items.replace(item.copy(category = "Photo"))
+        ended("Bike", "garden", ItemStatus.PURCHASED)
+        ended("Lamp", "Books", ItemStatus.REJECTED)
+        ended("Vase", " PHOTO", ItemStatus.REJECTED)
+
+        assertEquals(listOf("Books", "garden", "Photo"), state.categories)
     }
 }

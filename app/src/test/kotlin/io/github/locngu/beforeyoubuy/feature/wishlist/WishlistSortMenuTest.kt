@@ -14,6 +14,7 @@ import io.github.locngu.beforeyoubuy.core.domain.pool.Savings
 import io.github.locngu.beforeyoubuy.core.domain.wishlist.SortField
 import io.github.locngu.beforeyoubuy.core.domain.wishlist.WishlistSort
 import io.github.locngu.beforeyoubuy.core.domain.wishlist.wishlistOf
+import io.github.locngu.beforeyoubuy.testing.asPriority
 import io.github.locngu.beforeyoubuy.ui.theme.BeforeYouBuyTheme
 import java.time.Instant
 import java.time.ZoneOffset
@@ -36,12 +37,22 @@ class WishlistSortMenuTest {
         Item(ItemId(2), "Spade", Money(2_000, "EUR"), now.minusSeconds(50), coolingOffDays = 30, category = "Garden")
     )
 
-    private fun show(onSort: (WishlistSort) -> Unit = {}, onFilter: (String?) -> Unit = {}) = composeRule.setContent {
+    private fun priority(id: Long, name: String, category: String, slot: Int) =
+        Item(ItemId(id), name, Money(90_000, "EUR"), now.minusSeconds(200), coolingOffDays = 30, category = category)
+            .asPriority(now.plusSeconds(3_600), slot)
+
+    private fun show(
+        items: List<Item> = this.items,
+        category: String? = null,
+        onSort: (WishlistSort) -> Unit = {},
+        onFilter: (String?) -> Unit = {}
+    ) = composeRule.setContent {
         BeforeYouBuyTheme {
             WishlistContent(
                 state = WishlistUiState(
-                    wishlistOf(items, emptyMap(), Savings.NONE, now, ZoneOffset.UTC),
-                    active = items
+                    wishlistOf(items, emptyMap(), Savings.NONE, now, ZoneOffset.UTC, category = category),
+                    active = items,
+                    category = category
                 ),
                 onAdd = {},
                 onOpenItem = {},
@@ -86,5 +97,24 @@ class WishlistSortMenuTest {
         assertEquals("Garden", chosen)
         composeRule.onNodeWithText("All").performClick()
         assertEquals(null, chosen)
+    }
+
+    @Test
+    fun `a filter that leaves the priorities empty hides their section`() {
+        show(items + priority(3, "Camera", "Photo", slot = 1), category = "Garden")
+
+        composeRule.onNodeWithText("Priorities").assertDoesNotExist()
+        composeRule.onNodeWithText("Spade").assertIsDisplayed()
+    }
+
+    @Test
+    fun `under a filter the slots used still count every priority`() {
+        val priorities = listOf(priority(3, "Camera", "Photo", slot = 1), priority(4, "Hose", "Garden", slot = 2))
+
+        show(items + priorities, category = "Photo")
+
+        composeRule.onNodeWithText("Priorities").assertIsDisplayed()
+        composeRule.onNodeWithText("2 of 3 slots used").assertIsDisplayed()
+        composeRule.onNodeWithText("Hose").assertDoesNotExist()
     }
 }

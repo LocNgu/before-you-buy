@@ -15,7 +15,8 @@ import io.github.locngu.beforeyoubuy.core.domain.priorities.prioritiesOf
 import io.github.locngu.beforeyoubuy.core.domain.settings.PolicyRepository
 import io.github.locngu.beforeyoubuy.core.domain.wishlist.Wishlist
 import io.github.locngu.beforeyoubuy.core.domain.wishlist.WishlistSort
-import io.github.locngu.beforeyoubuy.core.domain.wishlist.distinctCategories
+import io.github.locngu.beforeyoubuy.core.domain.wishlist.filterCategoriesOf
+import io.github.locngu.beforeyoubuy.core.domain.wishlist.offeredCategory
 import io.github.locngu.beforeyoubuy.core.domain.wishlist.untilWishlistChanges
 import io.github.locngu.beforeyoubuy.core.domain.wishlist.wishlistOf
 import io.github.locngu.beforeyoubuy.feature.money.observeSavings
@@ -67,9 +68,24 @@ class WishlistViewModel @Inject constructor(
 ) : ViewModel() {
     private val events = Channel<PriorityEvent>(Channel.BUFFERED)
 
-    // Not remembered: back to the defaults whenever the wishlist is opened again (#83, ADR-0028).
+    // Not remembered: this view model belongs to the wishlist's navigation entry, so opening the wishlist again starts
+    // from the defaults, and opening an item and coming back keeps them (#83, ADR-0037).
     private val sort = MutableStateFlow(WishlistSort.DEFAULT)
     private val category = MutableStateFlow<String?>(null)
+
+    init {
+        // A chosen category is forgotten as soon as it's no longer offered, so it can't come back by itself when an
+        // item gets it again. Collected for the view model's whole life, not only while the wishlist is on screen:
+        // an item edited on its detail screen must drop the filter too (#83).
+        viewModelScope.launch {
+            items.observeActive().collect { active ->
+                val chosen = category.value
+                if (chosen != null && offeredCategory(filterCategoriesOf(active), chosen) == null) {
+                    category.compareAndSet(chosen, null)
+                }
+            }
+        }
+    }
 
     val uiState: StateFlow<WishlistUiState> =
         combine(
@@ -83,7 +99,9 @@ class WishlistViewModel @Inject constructor(
             },
             sort,
             category
-        ) { loaded, sort, category -> Triple(loaded, sort, shownCategory(loaded.active, category)) }
+        ) { loaded, sort, chosen ->
+            Triple(loaded, sort, offeredCategory(filterCategoriesOf(loaded.active), chosen))
+        }
             .flatMapLatest { (loaded, sort, category) ->
                 val (active, reflections, savings, slots) = loaded
                 val photos = active.mapNotNull { item ->
@@ -107,18 +125,6 @@ class WishlistViewModel @Inject constructor(
     /** A category chip's choice; null is "All". */
     fun filterByCategory(category: String?) {
         this.category.value = category
-    }
-
-    /** Back to the defaults, when the wishlist is left. */
-    fun resetView() {
-        sort.value = WishlistSort.DEFAULT
-        category.value = null
-    }
-
-    // A chosen category that's gone (its last items ended) or too few left to filter by shows everything.
-    private fun shownCategory(active: List<Item>, chosen: String?): String? {
-        val all = distinctCategories(active.map { it.category })
-        return chosen?.takeIf { c -> all.size >= 2 && all.any { it.equals(c.trim(), ignoreCase = true) } }
     }
 
     /** What "Make it a priority" did: a message, or [PriorityEvent.Compare] to open the head-to-head. */

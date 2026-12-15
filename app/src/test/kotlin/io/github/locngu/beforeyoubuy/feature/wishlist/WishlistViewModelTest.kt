@@ -138,7 +138,7 @@ class WishlistViewModelTest {
     }
 
     @Test
-    fun `sort and category filter apply, and reset to the defaults`() = runTest(UnconfinedTestDispatcher()) {
+    fun `sort and category filter apply`() = runTest(UnconfinedTestDispatcher()) {
         viewModel.uiState.launchIn(backgroundScope)
         val lens = add("Lens", endsInHours = 24, price = 50_000, parked = true)
         val spade = add("Spade", endsInHours = 24, price = 2_000, parked = true)
@@ -155,10 +155,9 @@ class WishlistViewModelTest {
         assertEquals(listOf(lens.id), wishlist!!.parked.map { it.item.id })
         assertEquals("photo", viewModel.uiState.value.category)
 
-        viewModel.resetView()
-        assertEquals(WishlistSort.DEFAULT, viewModel.uiState.value.sort)
+        viewModel.filterByCategory(null)
         assertNull(viewModel.uiState.value.category)
-        assertEquals(listOf(lens.id, spade.id), wishlist!!.parked.map { it.item.id })
+        assertEquals(listOf(spade.id, lens.id), wishlist!!.parked.map { it.item.id })
     }
 
     @Test
@@ -174,7 +173,36 @@ class WishlistViewModelTest {
 
         assertNull(viewModel.uiState.value.category)
         assertEquals(2, wishlist!!.parked.size)
+
+        // Offered again later: the old choice doesn't come back by itself.
+        items.replace(spade.copy(category = "Garden"))
+
+        assertEquals(listOf("Garden", "Photo"), wishlist!!.categories)
+        assertNull(viewModel.uiState.value.category)
+        assertEquals(2, wishlist!!.parked.size)
     }
+
+    @Test
+    fun `a category dropped while the wishlist isn't on screen doesn't come back`() =
+        runTest(UnconfinedTestDispatcher()) {
+            val lens = add("Lens", endsInHours = 24, parked = true)
+            val spade = add("Spade", endsInHours = 24, parked = true)
+            items.replace(lens.copy(category = "Photo"))
+            items.replace(spade.copy(category = "Garden"))
+            val onScreen = viewModel.uiState.launchIn(backgroundScope)
+            viewModel.filterByCategory("Garden")
+            assertEquals("Garden", viewModel.uiState.value.category)
+
+            // Item detail is open long enough for the wishlist to stop collecting; the spade is edited twice there.
+            onScreen.cancel()
+            advanceTimeBy(Duration.ofSeconds(10).toMillis())
+            items.replace(spade.copy(category = "Photo"))
+            items.replace(spade.copy(category = "Garden"))
+
+            viewModel.uiState.launchIn(backgroundScope)
+            assertNull(viewModel.uiState.value.category)
+            assertEquals(2, wishlist!!.parked.size)
+        }
 
     @Test
     fun `items with a photo get a thumbnail`() = runTest(UnconfinedTestDispatcher()) {

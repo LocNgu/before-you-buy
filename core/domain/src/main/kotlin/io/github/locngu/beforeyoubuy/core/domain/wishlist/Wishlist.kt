@@ -49,12 +49,16 @@ data class Priority(val rank: Int, val entry: WishlistEntry)
  * The wishlist as the screen shows it (brief §6.3, ADR-0049): the [priorities] by rank, each with its stage; then the
  * [needs], Ready at once (ADR-0008), oldest first; then every [parked] want, the ones without a slot, oldest first.
  * Parked wants have no stage groups: none can be Ready and none counts down.
+ *
+ * @property categories the categories the screen offers to filter by ([filterCategoriesOf]), whatever the filter.
+ * @property slotsUsed how many priorities there are, also those a category filter hides (the "2 of 3 slots used").
  */
 data class Wishlist(
     val priorities: List<Priority>,
     val needs: List<WishlistEntry>,
     val parked: List<WishlistEntry>,
-    val categories: List<String> = emptyList()
+    val categories: List<String> = emptyList(),
+    val slotsUsed: Int = priorities.size
 ) {
     /** Every active item, in the order the screen shows them. */
     val entries: List<WishlistEntry> get() = priorities.map { it.entry } + needs + parked
@@ -91,6 +95,25 @@ fun distinctCategories(categories: Iterable<String?>): List<String> = categories
     .distinctBy { it.categoryKey() }
     .sortedBy { it.categoryKey() }
 
+/** Whether [a] and [b] are the same category, ignoring case and surrounding spaces (#83). Never when one is missing. */
+fun sameCategory(a: String?, b: String?): Boolean = a != null && b != null && a.categoryKey() == b.categoryKey()
+
+/**
+ * The categories the wishlist offers to filter by (its chips, #83): those in use among the active [items]
+ * ([distinctCategories]), but only when there are two or more.
+ */
+fun filterCategoriesOf(items: List<Item>): List<String> =
+    distinctCategories(items.filter { it.status == ItemStatus.ACTIVE }.map { it.category })
+        .takeIf { it.size >= 2 }
+        .orEmpty()
+
+/**
+ * The category the wishlist filters by: [chosen] while the [offered] ones ([filterCategoriesOf]) still have it, else
+ * null, which shows everything (#83). A choice this drops should be forgotten, so it can't come back by itself.
+ */
+fun offeredCategory(offered: List<String>, chosen: String?): String? =
+    chosen?.takeIf { c -> offered.any { sameCategory(it, c) } }
+
 /**
  * Categories to suggest while [typed] is entered: [existing] ones ([distinctCategories]) that contain it, ignoring
  * case, without the one already typed in full. All of them when nothing is typed.
@@ -114,7 +137,7 @@ fun categorySuggestions(existing: Iterable<String?>, typed: String): List<String
  * [sort] orders the needs and the parked wants; the priorities stay in rank order (ADR-0011). [category] shows only
  * items of that category, ignoring case and surrounding spaces, in every section; a section left empty is then empty.
  * [Wishlist.categories] lists the categories in use among all active items, whatever the filter, but only when there
- * are two or more (the screen's chips).
+ * are two or more (the screen's chips). [Wishlist.slotsUsed] counts every priority, whatever the filter.
  */
 fun wishlistOf(
     items: List<Item>,
@@ -160,7 +183,6 @@ fun wishlistOf(
     val wanted = category?.categoryKey()?.takeIf { it.isNotEmpty() }
     fun Item.shown() = wanted == null || this.category?.categoryKey() == wanted
     val rest = active.filter { it.id !in ids && it.shown() }.sortedWith(order)
-    val categories = distinctCategories(active.map { it.category }).takeIf { it.size >= 2 }.orEmpty()
     return Wishlist(
         // Ranks are the real ones, also when a filter hides some priorities.
         priorities = priorities.withIndex()
@@ -168,7 +190,8 @@ fun wishlistOf(
             .map { (index, item) -> Priority(index + 1, entryOf(item)) },
         needs = rest.filter { it.kind == ItemKind.NEED }.map(::entryOf),
         parked = rest.filter { it.isParked }.map(::entryOf),
-        categories = categories
+        categories = filterCategoriesOf(active),
+        slotsUsed = priorities.size
     )
 }
 
